@@ -3,6 +3,7 @@ import { ToolShell } from "@/components/layout/tool-shell";
 import { JsonTool } from "@/components/tools/json/json-tool";
 import { JsonSeoContent, JSON_TOOL_FAQS } from "@/components/tools/json/seo-content";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ShareRestoreBoundary } from "@/components/share/share-restore-boundary";
 import { SITE_URL } from "@/lib/site-config";
 
 const TITLE = "JSON Formatter, Validator & Repair Tool";
@@ -19,6 +20,10 @@ export const metadata: Metadata = {
     "json beautifier",
     "json lint",
     "fix invalid json",
+    "fix llm json",
+    "repair json from chatgpt",
+    "ai json output invalid",
+    "remove markdown from json",
   ],
   alternates: { canonical: "/json" },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/json" },
@@ -51,7 +56,9 @@ export default function JsonPage() {
     <ToolShell currentSlug="json" title="JSON" description={DESCRIPTION} seoContent={<JsonSeoContent />}>
       <JsonLd data={softwareAppJsonLd} />
       <JsonLd data={faqJsonLd} />
-      <JsonTool />
+      <ShareRestoreBoundary tool="json">
+        <JsonTool />
+      </ShareRestoreBoundary>
     </ToolShell>
   );
 }

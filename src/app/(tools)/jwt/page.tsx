@@ -3,6 +3,7 @@ import { ToolShell } from "@/components/layout/tool-shell";
 import { JwtTool } from "@/components/tools/jwt/jwt-tool";
 import { JwtSeoContent, JWT_TOOL_FAQS } from "@/components/tools/jwt/seo-content";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ShareRestoreBoundary } from "@/components/share/share-restore-boundary";
 import { SITE_URL } from "@/lib/site-config";
 
 const TITLE = "JWT Decoder, Encoder & Signature Verifier";
@@ -51,7 +52,9 @@ export default function JwtPage() {
     <ToolShell currentSlug="jwt" title="JWT" description={DESCRIPTION} seoContent={<JwtSeoContent />}>
       <JsonLd data={softwareAppJsonLd} />
       <JsonLd data={faqJsonLd} />
-      <JwtTool />
+      <ShareRestoreBoundary tool="jwt">
+        <JwtTool />
+      </ShareRestoreBoundary>
     </ToolShell>
   );
 }

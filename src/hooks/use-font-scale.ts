@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export const SITE_SCALE_STORAGE_KEY = "site-scale";
+import { SITE_SCALE_STORAGE_KEY } from "@/lib/site-scale";
+
+export { SITE_SCALE_STORAGE_KEY };
 
 const MIN_SCALE = 80;
 const MAX_SCALE = 150;

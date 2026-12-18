@@ -74,6 +74,11 @@ export interface RepairResult {
   value?: JsonValue;
   changes: RepairChange[];
   error?: string;
+  /** True when JSON was extracted from AI-style output (fences, prose, escaped string). */
+  fromAiOutput?: boolean;
+  /** Previews of every JSON block found, when the input held more than one. */
+  blocks?: string[];
+  blockIndex?: number;
 }
 
 export interface ArrayStats {

@@ -10,7 +10,7 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site-config";
 import { toolsRegistry } from "@/lib/tools-registry";
 
 export const metadata: Metadata = {
-  title: "Objectparse — Free Online JSON, JWT & Base64 Tools",
+  title: "Objectparse — Free Online Developer Tools: JSON, JWT, Hashing & More",
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
@@ -42,10 +42,10 @@ export default function Home() {
       <JsonLd data={websiteJsonLd} />
       <JsonLd data={itemListJsonLd} />
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Free Online Developer Tools — JSON, JWT & Base64</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Free Online Developer Tools — JSON, JWT, Hashing & More</h1>
         <p className="text-sm text-muted-foreground">
-          Everyday developer utilities that run entirely in your browser — nothing you paste here is ever sent to a
-          server.
+          Tools for the work developers do every day — including fixing and checking what AI models produce. Everything
+          runs in your browser: nothing you paste here is ever sent to a server.
         </p>
       </div>
       <AdSlot variant="leaderboard" slot={AD_SLOTS.leaderboard} />

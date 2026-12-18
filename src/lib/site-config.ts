@@ -1,5 +1,5 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://objectparse.example.com";
+/** Canonical origin, no trailing slash. Used for the sitemap, robots.txt and canonical URLs. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.objectparse.com").replace(/\/+$/, "");
 
 export const SITE_NAME = "Objectparse";
 

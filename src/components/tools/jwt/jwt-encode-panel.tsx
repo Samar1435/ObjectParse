@@ -15,7 +15,8 @@ import { KeyInput } from "@/components/tools/jwt/key-input";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { signToken, type JwtAlgorithm, type SignResult } from "@/lib/jwt";
 import { truncate, MAX_PAYLOAD_LENGTH } from "@/lib/history";
-import { useHistoryStore } from "@/store/history-store";
+import { restoredMessage, useHistoryStore } from "@/store/history-store";
+import { ShareButton } from "@/components/share/share-button";
 
 export function JwtEncodePanel() {
   const [alg, setAlg] = useState<JwtAlgorithm>("HS256");
@@ -39,7 +40,7 @@ export function JwtEncodePanel() {
       setAlg(restored.alg);
       setHeaderJson(restored.headerJson);
       setPayloadJson(restored.payloadJson);
-      toast.success("Restored from history");
+      toast.success(restoredMessage());
     }
   }, []);
 
@@ -129,10 +130,17 @@ export function JwtEncodePanel() {
 
       <KeyInput alg={alg} usage="sign" value={keyMaterial} onChange={setKeyMaterial} />
 
-      <Button onClick={handleGenerate} disabled={signing} className="self-start">
-        <KeySquare />
-        {signing ? "Signing…" : "Generate token"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={handleGenerate} disabled={signing}>
+          <KeySquare />
+          {signing ? "Signing…" : "Generate token"}
+        </Button>
+        {/* Shares header + payload only: the signing key is never put in a link. */}
+        <ShareButton
+          sensitiveText={payloadJson}
+          getPayload={() => ({ tool: "jwt", mode: "encode", alg, headerJson, payloadJson })}
+        />
+      </div>
 
       {signResult?.error ? (
         <Alert variant="destructive">
