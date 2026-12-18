@@ -6,18 +6,21 @@ const CONSENT_COOKIE = "dt_history_consent";
 const STORAGE_KEY = "dt_history_entries";
 
 export type ConsentStatus = "unknown" | "accepted" | "declined";
+export type RestoreSource = "history" | "link" | "handoff";
 
 interface HistoryState {
   hydrated: boolean;
   consent: ConsentStatus;
   entries: HistoryEntry[];
   pendingRestore: HistoryPayload | null;
+  /** Where the pending restore came from, for the toast wording. */
+  restoreSource: RestoreSource;
   hydrate: () => void;
   setConsent: (consent: "accepted" | "declined") => void;
   record: (entry: Omit<HistoryEntry, "createdAt">) => void;
   removeEntry: (id: string) => void;
   clear: () => void;
-  restore: (payload: HistoryPayload) => void;
+  restore: (payload: HistoryPayload, source?: RestoreSource) => void;
   consumeRestore: (tool: ToolSlug) => HistoryPayload | null;
 }
 
@@ -34,6 +37,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
   consent: "unknown",
   entries: [],
   pendingRestore: null,
+  restoreSource: "history",
 
   hydrate: () => {
     if (typeof window === "undefined" || get().hydrated) return;
@@ -88,7 +92,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     set({ entries: [] });
   },
 
-  restore: (payload) => set({ pendingRestore: payload }),
+  restore: (payload, source = "history") => set({ pendingRestore: payload, restoreSource: source }),
 
   consumeRestore: (tool) => {
     const pending = get().pendingRestore;
@@ -97,3 +101,11 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     return pending;
   },
 }));
+
+/** Toast text after a tool consumed a pending restore. */
+export function restoredMessage(): string {
+  const source = useHistoryStore.getState().restoreSource;
+  if (source === "link") return "Opened from a shared link";
+  if (source === "handoff") return "Opened from another tool";
+  return "Restored from history";
+}

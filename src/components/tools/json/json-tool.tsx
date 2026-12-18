@@ -5,7 +5,7 @@ import { findNodeAtLocation, parseTree, type Node as JsoncNode } from "jsonc-par
 import type { OnMount } from "@monaco-editor/react";
 import type { editor as MonacoEditorNs, Position as MonacoPosition } from "monaco-editor";
 import { toast } from "sonner";
-import { Braces, ChevronDown, ChevronUp, Minimize2, SortAsc, Wrench } from "lucide-react";
+import { Braces, ChevronDown, ChevronUp, Minimize2, SortAsc, Sparkles, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -22,13 +22,15 @@ import { useHistoryRecorder } from "@/hooks/use-history-recorder";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { truncate, MAX_PAYLOAD_LENGTH } from "@/lib/history";
 import { useHandoffStore } from "@/store/handoff-store";
-import { useHistoryStore } from "@/store/history-store";
+import { restoredMessage, useHistoryStore } from "@/store/history-store";
+import { ShareButton } from "@/components/share/share-button";
 import { cn } from "@/lib/utils";
 import {
   buildLineStartIndex,
   collectSearchSuggestions,
   CODEGEN_LANGUAGES,
   formatJson,
+  looksLikeAiOutput,
   minifyJson,
   offsetToRange,
   pointerToSegments,
@@ -93,7 +95,7 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
     if (restored && restored.tool === "json") {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setContent(restored.content);
-      toast.success("Restored from history");
+      toast.success(restoredMessage());
       return;
     }
     const payload = useHandoffStore.getState().consume();
@@ -249,6 +251,8 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
   }
 
   const canFormat = parseResult?.value !== undefined;
+  // Only offer the AI wording when the text isn't already valid JSON, so a valid document never shows it.
+  const showAiFix = !canFormat && looksLikeAiOutput(content);
   const hasContent = content.trim().length > 0;
 
   const handleContentChange = (next: string) => {
@@ -279,9 +283,11 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
     setRepairOpen(true);
   };
 
+  const handlePickBlock = (index: number) => setRepairResult(repairJson(content, index));
+
   const handleAcceptRepair = () => {
     if (repairResult?.success && repairResult.repairedText) {
-      lastActionRef.current = "Repaired JSON";
+      lastActionRef.current = repairResult.fromAiOutput ? "Extracted JSON from AI output" : "Repaired JSON";
       setContent(repairResult.repairedText);
     }
     setRepairOpen(false);
@@ -309,7 +315,8 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
         <CodeEditor value={content} onChange={handleContentChange} language="json" onMount={handleMount} />
         {!hasContent ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
-            Paste or type your JSON here to format, validate, and explore it.
+            Paste JSON to format, validate and explore it — or paste a whole AI answer and use “Fix AI output” to pull
+            the JSON out of it.
           </div>
         ) : null}
         {hasContent ? (
@@ -358,9 +365,9 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
               <SortAsc />
               Sort keys
             </Button>
-            <Button variant="secondary" size="sm" onClick={handleFixIt}>
-              <Wrench />
-              Fix it
+            <Button variant={showAiFix ? "default" : "secondary"} size="sm" onClick={handleFixIt}>
+              {showAiFix ? <Sparkles /> : <Wrench />}
+              {showAiFix ? "Fix AI output" : "Fix it"}
             </Button>
             <Select
               value={languageId}
@@ -380,6 +387,10 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
             </Select>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <ShareButton
+              sensitiveText={content}
+              getPayload={() => (content.trim() ? { tool: "json", content } : null)}
+            />
             <JsonSearchBox value={searchTerm} onChange={handleSearchTermChange} suggestions={searchSuggestions} />
             {/* Always mounted (space reserved via `invisible` rather than conditional rendering) so
                 typing/clearing a search term never changes the toolbar's height or wrapping. */}
@@ -451,7 +462,13 @@ export function JsonTool({ initialContent }: { initialContent?: string }) {
         )}
       </div>
 
-      <RepairDialog open={repairOpen} onOpenChange={setRepairOpen} repairResult={repairResult} onAccept={handleAcceptRepair} />
+      <RepairDialog
+        open={repairOpen}
+        onOpenChange={setRepairOpen}
+        repairResult={repairResult}
+        onAccept={handleAcceptRepair}
+        onPickBlock={handlePickBlock}
+      />
     </div>
   );
 }

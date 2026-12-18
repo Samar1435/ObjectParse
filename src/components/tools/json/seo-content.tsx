@@ -16,6 +16,19 @@ const REPAIRED_JSON_EXAMPLE = `{
   "score": null
 }`;
 
+const AI_OUTPUT_EXAMPLE = `Sure! Here's the user data you asked for:
+
+\`\`\`json
+{
+  "users": [
+    {"id": 1, "name": "Ada", "active": True},
+    {"id": 2, "name": "Lin`;
+
+const AI_FIXED_EXAMPLE = `{
+  "users": [
+    {"id": 1, "name": "Ada", "active": true},
+    {"id": 2, "name": "Lin"}]}`;
+
 export const JSON_TOOL_FAQS: FaqItem[] = [
   {
     question: "Does this JSON formatter send my data to a server?",
@@ -25,7 +38,17 @@ export const JSON_TOOL_FAQS: FaqItem[] = [
   {
     question: "Can it fix invalid JSON automatically?",
     answer:
-      "Yes. The \"Fix it\" button runs an auto-repair pass that handles common mistakes — trailing commas, single-quoted strings, unquoted keys, missing commas, and comments — and shows you a diff before applying the fix.",
+      "Yes. The \"Fix it\" button runs an auto-repair pass that handles common mistakes — trailing commas, single-quoted strings, unquoted keys, missing commas, comments, and JSON pasted from an AI answer — and lists every change before applying the fix.",
+  },
+  {
+    question: "How do I fix JSON returned by ChatGPT, Claude or another AI model?",
+    answer:
+      "Paste the whole answer into the editor — explanation, code fences and all — and click \"Fix AI output\". It removes the ```json fences and the text around the JSON, converts Python values like True and None, closes JSON that was cut off mid-answer, and lists every change before you accept it. If the answer contains several JSON blocks, you pick which one to keep.",
+  },
+  {
+    question: "Why does my LLM return JSON that won't parse?",
+    answer:
+      "The usual causes are markdown code fences around the JSON, a sentence before or after it, Python-style values (True, None, single quotes), and answers cut off by the model's output-token limit. JSON mode or structured outputs in the model's API prevent most of these; for everything else, a repair step like this one is the safety net.",
   },
   {
     question: "How do I fix 'Unexpected token' errors in JSON?",
@@ -95,6 +118,55 @@ export function JsonSeoContent() {
         </ol>
       }
       extraSections={[
+        {
+          title: "Fix JSON from ChatGPT, Claude and other AI models",
+          content: (
+            <>
+              <p>
+                AI models are now one of the most common sources of broken JSON. The model wraps the JSON in a
+                markdown code fence, adds a friendly sentence before and after it, writes Python&apos;s{" "}
+                <code>True</code> and <code>None</code> instead of JSON&apos;s <code>true</code> and{" "}
+                <code>null</code>, or stops halfway because it hit its output limit. <code>JSON.parse</code> rejects
+                all of these.
+              </p>
+              <p>
+                Paste the <strong>whole answer</strong> into the editor. When it looks like AI output, the button
+                changes to <strong>Fix AI output</strong>: it pulls the JSON out of the answer, repairs it, and tells
+                you exactly what it did, including when the answer was cut off and data is missing.
+              </p>
+              <p>An AI answer that was cut off mid-way:</p>
+              <pre>{AI_OUTPUT_EXAMPLE}</pre>
+              <p>After clicking Fix AI output:</p>
+              <pre>{AI_FIXED_EXAMPLE}</pre>
+              <p>What it handles:</p>
+              <ul>
+                <li>
+                  <strong>Code fences and chatter</strong> — <code>```json</code> blocks and the text around them.
+                </li>
+                <li>
+                  <strong>Several JSON blocks in one answer</strong> — you choose which block to keep.
+                </li>
+                <li>
+                  <strong>Cut-off output</strong> — unfinished strings, arrays and objects are closed, with a clear
+                  warning that the rest of the data is missing.
+                </li>
+                <li>
+                  <strong>JSON inside a string</strong> — like <code>&quot;{"{\\\"id\\\": 1}"}&quot;</code>, as tool-call arguments
+                  are often sent.
+                </li>
+                <li>
+                  <strong>Python values</strong> — <code>True</code>, <code>False</code>, <code>None</code> and
+                  single-quoted strings.
+                </li>
+              </ul>
+              <p>
+                Everything runs in your browser, so model output containing customer data or keys never leaves your
+                machine. For the causes and how to prevent them in code, read{" "}
+                <Link href="/guides/fix-llm-json">why your LLM returns invalid JSON</Link>.
+              </p>
+            </>
+          ),
+        },
         {
           title: "Repair invalid JSON online",
           content: (

@@ -150,7 +150,7 @@ From Google's consent requirements and commonly reported rejection reasons for t
 3. **Months 3–5:** go deep on the high-value **auth/security** cluster and error-message guides.
 4. **Month 6:** use Search Console data to double down on what ranks; test German landing pages; tune ad layout for RPM.
 
-The detailed 6-month roadmap is the next document (`02-six-month-roadmap.md`).
+The detailed 6-month roadmap is in [02-six-month-roadmap.md](02-six-month-roadmap.md).
 
 ## Sources
 

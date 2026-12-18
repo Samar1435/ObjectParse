@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieConsentBanner } from "@/components/consent/cookie-consent-banner";
-import { SITE_SCALE_STORAGE_KEY } from "@/hooks/use-font-scale";
+import { SITE_SCALE_STORAGE_KEY } from "@/lib/site-scale";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, GOOGLE_SITE_VERIFICATION } from "@/lib/site-config";
 import { ADSENSE_CLIENT_ID } from "@/lib/ads-config";
 

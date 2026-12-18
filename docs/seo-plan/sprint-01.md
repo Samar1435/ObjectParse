@@ -103,6 +103,20 @@ Code done, build passing:
 
 Still open: #1, #4 (AdSense side), #5 (owner tasks).
 
+### Re-check (18 Dec 2026, after the AI-era plan update)
+- Type check passes; production build passes (37 static pages).
+- Local production server: `/ads.txt` returns the publisher line; `/privacy`, `/terms`, `/about`, `/contact`, `/timestamp`, `/url-encode` and the new guide return 200; all are in the footer and `/sitemap.xml`; no visible empty ad boxes (the only `ins.adsbygoogle` is AdSense's own 0×0 element); no console errors.
+- Canonical and sitemap still show `objectparse.example.com` locally, as expected until #1 sets `NEXT_PUBLIC_SITE_URL` on the host.
+- Fixed: the pre-paint page-size script read `localStorage.getItem(undefined)` because the server layout imported the key from a `"use client"` module, so a saved page size only applied after hydration (a visible jump). The key now lives in `src/lib/site-scale.ts`.
+- Not Sprint 1, left as they were: `npm run lint` reports 2 errors and 1 warning in files unchanged since the last commit (`guides-seo-content.tsx` unescaped `'`, `use-font-scale.ts` setState in effect, an unused disable directive in `auth-inspector-tool.tsx`).
+
+### Owner tasks: step by step
+**#1 Domain.** Hosting provider → project → Environment variables → `NEXT_PUBLIC_SITE_URL=https://<your-domain>` (no trailing slash; also set `NEXT_PUBLIC_CONTACT_EMAIL` if `contact@<domain>` isn't a real inbox) → redeploy. Check: view source of the live homepage → `<link rel="canonical">` and `/sitemap.xml` show the real domain.
+
+**#4 Consent message.** AdSense → Privacy & messaging → European regulations → Create message → choose the site, language English, "Consent" + "Manage options" → Publish. Our cookie banner already waits for it. Check from a UK/EU VPN location after a few hours.
+
+**#5 Search Console.** Add property for the real domain (the verification tag is already in the page) → Verify → Sitemaps → submit `sitemap.xml` → URL inspection → Request indexing for `/`, `/json`, `/jwt`, `/base64`, `/timestamp`, `/url-encode`, and the Base64 sub-tools.
+
 ### #11 Lighthouse results (mobile, 18 Dec 2026)
 Lighthouse 12, simulated mobile (Moto G Power, slow 4G), local production build (`next start`). After the fix: median of 3 runs.
 

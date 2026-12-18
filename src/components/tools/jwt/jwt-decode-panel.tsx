@@ -14,6 +14,7 @@ import { AlgorithmSelect } from "@/components/tools/jwt/algorithm-select";
 import { ClaimsSearchBox } from "@/components/tools/jwt/claims-search-box";
 import { ClaimsTable } from "@/components/tools/jwt/claims-table";
 import { CopyIconButton } from "@/components/tools/jwt/copy-icon-button";
+import { ShareButton } from "@/components/share/share-button";
 import { KeyInput } from "@/components/tools/jwt/key-input";
 import { TokenStatusBadges } from "@/components/tools/jwt/token-status-badges";
 import { useClipboard } from "@/hooks/use-clipboard";
@@ -22,7 +23,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { decodeToken, isSupportedAlgorithm, verifyToken, type JwtAlgorithm, type JwtParts, type VerifyResult } from "@/lib/jwt";
 import { truncate, MAX_PAYLOAD_LENGTH } from "@/lib/history";
-import { useHistoryStore } from "@/store/history-store";
+import { restoredMessage, useHistoryStore } from "@/store/history-store";
 
 const SAMPLE_TOKEN =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
@@ -100,7 +101,7 @@ export function JwtDecodePanel() {
     if (restored && restored.tool === "jwt" && restored.mode === "decode") {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setToken(restored.token);
-      toast.success("Restored from history");
+      toast.success(restoredMessage());
     }
   }, []);
 
@@ -190,6 +191,11 @@ export function JwtDecodePanel() {
             {bearerCopied ? <Check /> : <Terminal />}
             {bearerCopied ? "Copied" : "Bearer"}
           </Button>
+          <ShareButton
+            disabled={!token.trim()}
+            sensitiveText={token}
+            getPayload={() => (token.trim() ? { tool: "jwt", mode: "decode", token: token.trim() } : null)}
+          />
         </div>
       </div>
     </div>
