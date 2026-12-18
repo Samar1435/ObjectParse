@@ -1,11 +1,13 @@
 import {
   Binary,
   Braces,
+  Clock,
   FileArchive,
   FileImage,
   FileText,
   Hash,
   KeyRound,
+  Link2,
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -29,7 +31,7 @@ export interface ToolGroupDefinition {
   label: string;
 }
 
-export const toolGroups: ToolGroupDefinition[] = [{ key: "base64", label: "Base64" }];
+export const toolGroups: ToolGroupDefinition[] = [{ key: "base64", label: "Encode / Decode" }];
 
 export const toolsRegistry: ToolDefinition[] = [
   {
@@ -74,6 +76,14 @@ export const toolsRegistry: ToolDefinition[] = [
     group: "base64",
   },
   {
+    slug: "url-encode",
+    title: "URL Encoder / Decoder",
+    description: "Percent-encode or decode text with encodeURIComponent or encodeURI, and parse any query string into a table.",
+    icon: Link2,
+    status: "available",
+    group: "base64",
+  },
+  {
     slug: "json",
     title: "JSON",
     description:
@@ -86,6 +96,13 @@ export const toolsRegistry: ToolDefinition[] = [
     title: "JWT",
     description: "Decode, encode, and verify JSON Web Tokens — HMAC, RSA, and ECDSA.",
     icon: KeyRound,
+    status: "available",
+  },
+  {
+    slug: "timestamp",
+    title: "Timestamp",
+    description: "Convert Unix epoch timestamps to dates in UTC, local time and ISO 8601 — and dates back to epoch.",
+    icon: Clock,
     status: "available",
   },
   {

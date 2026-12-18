@@ -27,5 +27,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/guides`, lastModified, changeFrequency: "weekly", priority: 0.7 },
     ...toolEntries,
     ...guideEntries,
+    ...["/about", "/contact", "/privacy", "/terms"].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
   ];
 }

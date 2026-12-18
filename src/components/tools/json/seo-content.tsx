@@ -2,6 +2,20 @@ import Link from "next/link";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import type { FaqItem } from "@/components/seo/faq-section";
 
+const BROKEN_JSON_EXAMPLE = `{
+  name: 'Ada',          // single quotes + comment
+  tags: ["math", "code",],
+  active: True
+  score: NaN
+}`;
+
+const REPAIRED_JSON_EXAMPLE = `{
+  "name": "Ada",
+  "tags": ["math", "code"],
+  "active": true,
+  "score": null
+}`;
+
 export const JSON_TOOL_FAQS: FaqItem[] = [
   {
     question: "Does this JSON formatter send my data to a server?",
@@ -12,6 +26,16 @@ export const JSON_TOOL_FAQS: FaqItem[] = [
     question: "Can it fix invalid JSON automatically?",
     answer:
       "Yes. The \"Fix it\" button runs an auto-repair pass that handles common mistakes — trailing commas, single-quoted strings, unquoted keys, missing commas, and comments — and shows you a diff before applying the fix.",
+  },
+  {
+    question: "How do I fix 'Unexpected token' errors in JSON?",
+    answer:
+      "\"Unexpected token\" means the parser hit a character that isn't allowed at that position — usually a single quote, an unquoted key, a trailing comma, a comment, or a missing comma between items. Paste the JSON here to see the exact line and column, then click \"Fix it\" to repair it automatically.",
+  },
+  {
+    question: "Why are trailing commas invalid in JSON?",
+    answer:
+      "JavaScript allows a comma after the last item in an object or array, but the JSON specification (RFC 8259) does not. JSON.parse and most strict parsers reject it. The repair tool removes trailing commas for you.",
   },
   {
     question: "What's the difference between formatting and minifying?",
@@ -70,6 +94,51 @@ export function JsonSeoContent() {
           </li>
         </ol>
       }
+      extraSections={[
+        {
+          title: "Repair invalid JSON online",
+          content: (
+            <>
+              <p>
+                JSON copied from JavaScript code, logs, config files, or an LLM response often <em>almost</em>{" "}
+                parses. Instead of hunting for the problem by hand, paste it into the editor and click{" "}
+                <strong>Fix it</strong>. The repair engine rewrites the text into valid JSON and shows a list of every
+                change before you apply it, so nothing is altered silently.
+              </p>
+              <p>Before — rejected with &quot;Unexpected token&quot;:</p>
+              <pre>{BROKEN_JSON_EXAMPLE}</pre>
+              <p>After clicking Fix it:</p>
+              <pre>{REPAIRED_JSON_EXAMPLE}</pre>
+              <p>The most common errors it fixes:</p>
+              <ul>
+                <li>
+                  <strong>Trailing commas</strong> — <code>[1, 2, 3,]</code> or <code>{"{\"a\": 1,}"}</code>. Valid in
+                  JavaScript, invalid in JSON.
+                </li>
+                <li>
+                  <strong>Single-quoted strings and unquoted keys</strong> — <code>{"{name: 'Ada'}"}</code> becomes{" "}
+                  <code>{"{\"name\": \"Ada\"}"}</code>.
+                </li>
+                <li>
+                  <strong>Missing commas</strong> between properties or array items, and missing closing brackets.
+                </li>
+                <li>
+                  <strong>Comments</strong> (<code>{"//"}</code> and <code>{"/* */"}</code>), which JSON doesn&apos;t allow.
+                </li>
+                <li>
+                  <strong>Python and JavaScript constants</strong> — <code>True</code>, <code>False</code>,{" "}
+                  <code>None</code>, <code>NaN</code>, and <code>undefined</code> are converted to valid JSON values.
+                </li>
+              </ul>
+              <p>
+                If the error is something that can&apos;t be fixed safely, the Results panel points to the exact line
+                and column so you can correct it yourself. For the rules behind these errors, read the{" "}
+                <Link href="/guides/json-formatter-guide">JSON formatter guide</Link>.
+              </p>
+            </>
+          ),
+        },
+      ]}
       faqItems={JSON_TOOL_FAQS}
     />
   );

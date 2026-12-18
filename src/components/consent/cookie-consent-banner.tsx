@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import { useGoogleCmpSettled } from "@/hooks/use-google-cmp-settled";
 import { useHistoryStore } from "@/store/history-store";
 
 export function CookieConsentBanner() {
@@ -11,12 +13,16 @@ export function CookieConsentBanner() {
   const setConsent = useHistoryStore((state) => state.setConsent);
   const hydrate = useHistoryStore((state) => state.hydrate);
   const [dismissed, setDismissed] = useState(false);
+  // Wait for Google's consent message (EEA/UK) to be answered first, so two prompts never stack.
+  const googleCmpSettled = useGoogleCmpSettled();
+  // Only after the first click/tap/key/scroll, so the banner never becomes the mobile LCP element.
+  const interacted = useFirstInteraction();
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
 
-  if (!hydrated || consent !== "unknown" || dismissed) return null;
+  if (!hydrated || !googleCmpSettled || !interacted || consent !== "unknown" || dismissed) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">

@@ -9,3 +9,7 @@ export const SITE_DESCRIPTION =
 export const GOOGLE_SITE_VERIFICATION =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
   "WW8Cf_6SlCYb7dnTtQXHwdiGTZju56tfjawVk14Q9Rs";
+
+/** Public contact address shown on /contact and in the Privacy Policy. */
+export const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || `contact@${new URL(SITE_URL).hostname}`;

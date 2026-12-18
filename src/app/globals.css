@@ -176,6 +176,10 @@
   .dark .ad-zone {
     @apply bg-white/[0.03] ring-white/[0.06];
   }
+  /* Unconfigured AdSlots render nothing, so hide the zone instead of showing an empty frame. */
+  .ad-zone:empty {
+    display: none;
+  }
 }
 
 /* Monaco decoration for the JSON search match that's currently jumped to; applied via

@@ -1,11 +1,15 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import Link from "next/link";
+import { Clock } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CopyIconButton } from "@/components/tools/jwt/copy-icon-button";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { cn } from "@/lib/utils";
 import type { ClaimInfo } from "@/lib/jwt";
+
+const TIME_CLAIMS = new Set(["exp", "iat", "nbf", "auth_time"]);
 
 function highlightMatches(text: string, needle: string): ReactNode {
   if (!needle) return text;
@@ -96,6 +100,15 @@ export function ClaimsTable({
                   {entry.description ? <span className="text-[11px] text-muted-foreground">{entry.description}</span> : null}
                 </div>
                 <span className="break-all">{highlightMatches(entry.display, needle)}</span>
+                {TIME_CLAIMS.has(entry.key) && /^\d+$/.test(entry.copyValue) ? (
+                  <Link
+                    href={`/timestamp?t=${entry.copyValue}`}
+                    className="flex w-fit items-center gap-1 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                  >
+                    <Clock className="size-3" />
+                    Open in timestamp converter
+                  </Link>
+                ) : null}
               </div>
               <CopyIconButton
                 value={entry.copyValue}
