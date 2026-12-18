@@ -20,10 +20,9 @@ declare global {
 }
 
 /**
- * Reserves layout space for an ad. Renders a real AdSense unit once
- * NEXT_PUBLIC_ADSENSE_CLIENT_ID and a slot id are configured; otherwise renders
- * a labeled placeholder so the space stays visible and stable (no layout shift
- * when ads are switched on later).
+ * Renders a real AdSense unit once NEXT_PUBLIC_ADSENSE_CLIENT_ID and a slot id
+ * are configured. Until then it renders nothing — no empty placeholder boxes,
+ * which look unfinished to visitors and to AdSense reviewers.
  */
 export function AdSlot({ variant, slot, className }: { variant: AdVariant; slot: string; className?: string }) {
   const pushedRef = useRef(false);
@@ -39,27 +38,14 @@ export function AdSlot({ variant, slot, className }: { variant: AdVariant; slot:
     }
   }, [canRenderAd]);
 
-  if (canRenderAd) {
-    return (
-      <ins
-        className={cn("adsbygoogle block", VARIANT_CLASSES[variant], className)}
-        data-ad-client={ADSENSE_CLIENT_ID}
-        data-ad-slot={slot}
-        data-full-width-responsive="true"
-      />
-    );
-  }
+  if (!canRenderAd) return null;
 
   return (
-    <div
-      role="presentation"
-      className={cn(
-        "flex items-center justify-center rounded-lg border border-dashed border-muted-foreground/30 bg-muted/20 text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase",
-        VARIANT_CLASSES[variant],
-        className
-      )}
-    >
-      Advertisement
-    </div>
+    <ins
+      className={cn("adsbygoogle block", VARIANT_CLASSES[variant], className)}
+      data-ad-client={ADSENSE_CLIENT_ID}
+      data-ad-slot={slot}
+      data-full-width-responsive="true"
+    />
   );
 }

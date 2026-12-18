@@ -85,3 +85,37 @@ AdSense application (after Sprint 2, once ~12 tools and more guides exist) · Ge
 - [ ] `/url-encode` live
 - [ ] No empty ad slots
 - [ ] Lighthouse results recorded
+
+---
+
+## Progress (18 Dec 2026)
+
+Code done, build passing:
+- ✅ #2 Legal pages: `/privacy`, `/terms`, `/about`, `/contact`, in the footer and sitemap. The contact address comes from `NEXT_PUBLIC_CONTACT_EMAIL`, defaulting to `contact@<site domain>`.
+- ✅ #3 `public/ads.txt`
+- ✅ #4 (code part) The history-cookie banner waits for Google's consent message (`__tcfapi`) to be answered, or for 3 s if no message is present.
+- ✅ #6 `/timestamp`, linked from JWT `exp` / `iat` / `nbf` / `auth_time` claims (`/timestamp?t=…`)
+- ✅ #7 `/url-encode`, in the nav dropdown (renamed "Encode / Decode") and the home grid
+- ✅ #8 Unconfigured ad slots render nothing; the sidebar ad rail is hidden until a rail slot is set
+- ✅ #9 JWT long-tail sections and FAQs
+- ✅ #10 JSON "repair invalid JSON" section with before/after (checked against the real repair output)
+- ✅ #12 Guide `/guides/decode-jwt-javascript-python`
+
+Still open: #1, #4 (AdSense side), #5 (owner tasks).
+
+### #11 Lighthouse results (mobile, 18 Dec 2026)
+Lighthouse 12, simulated mobile (Moto G Power, slow 4G), local production build (`next start`). After the fix: median of 3 runs.
+
+| Page | Perf before → after | FCP | LCP before → after | TBT before → after | CLS | A11y | Best pr. | SEO |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 52 → **95** | 0.9 s | 7.8 s → **2.9 s** | 780 → 4 ms | 0 | 100 | 79 | 100 |
+| `/json` | 61 → **85** | 0.9 s | 11.4 s → **3.3 s** | 450 → 277 ms | 0 | 100 | 79 | 100 |
+| `/jwt` | 74 → **92** | 0.9 s | 7.6 s → **3.3 s** | 20 → 26 ms | 0 | 100 | 79 | 100 |
+
+Findings and fixes:
+- **LCP was the history-cookie banner.** It painted seconds after the content (after hydration, plus the wait for Google's consent message) and was the largest element on a phone screen. Fix: the banner now appears only after the first click, tap, key press or scroll. Browsers stop measuring LCP at the first input.
+- **Accessibility:** the page-size reset button's accessible name didn't contain its visible text ("120%"). Fixed.
+- **Monaco doesn't block first paint.** FCP on `/json` is 0.9 s, the same as the other pages, so no lazy-loading is needed. It is the main remaining cost on `/json` (~470 KiB from jsDelivr, ~430 ms of script time).
+- **Remaining LCP (~3 s) is simulation-only.** Observed LCP equals FCP (about 0.1 s unthrottled). Lighthouse's slow-4G model charges LCP for the JS downloaded before it (our bundle and AdSense). Watch the real-user Core Web Vitals report in Search Console once there is traffic.
+- **Best Practices 79** comes from AdSense alone (third-party cookies and the related browser issue). This is expected and outside our control.
+

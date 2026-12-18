@@ -24,6 +24,14 @@ export const guidesRegistry: GuideDefinition[] = [
     relatedToolSlug: "jwt",
   },
   {
+    slug: "decode-jwt-javascript-python",
+    navTitle: "Decode a JWT in JS & Python",
+    title: "How to Decode a JWT in JavaScript and Python",
+    description:
+      "Decode and verify JSON Web Tokens in the browser, Node.js, and Python — with and without a library, plus how to read exp and iat.",
+    relatedToolSlug: "jwt",
+  },
+  {
     slug: "base64-guide",
     navTitle: "Base64 Encoding Explained",
     title: "Base64 Encoding Explained: How It Works & When to Use It",
