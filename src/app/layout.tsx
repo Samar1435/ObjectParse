@@ -9,7 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieConsentBanner } from "@/components/consent/cookie-consent-banner";
 import { SITE_SCALE_STORAGE_KEY } from "@/hooks/use-font-scale";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site-config";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, GOOGLE_SITE_VERIFICATION } from "@/lib/site-config";
 import { ADSENSE_CLIENT_ID } from "@/lib/ads-config";
 
 const fontSans = Inter({
@@ -69,6 +69,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Objectparse — Free Online JSON, JWT & Base64 Tools",
     description: SITE_DESCRIPTION,
+  },
+  verification: {
+    google: GOOGLE_SITE_VERIFICATION,
   },
   other: {
     "google-adsense-account": ADSENSE_CLIENT_ID,
